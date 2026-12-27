@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>سباق الطرق 3D</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="scene"></div>
+
+  <!-- ===== الواجهة العلوية أثناء اللعب ===== -->
+  <div class="hud" id="hud">
+    <div class="hud-row">
+      <div class="pill score"><span class="lbl">النقاط</span><span class="val" id="score">0</span></div>
+      <div class="pill best"><span class="lbl">أعلى</span><span class="val" id="best">0</span></div>
+      <div class="pill coins"><span class="lbl">عملات</span><span class="val" id="coins">0</span></div>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="muteBtn" aria-label="الصوت">🔊</button>
+      <button class="icon-btn" id="pauseBtn" aria-label="إيقاف مؤقت">⏸</button>
+    </div>
+    <div class="hud-row sub">
+      <div class="chip">مرحلة <b id="stageLbl">1/5</b></div>
+      <div class="chip">هدف <b id="targetLbl">15</b></div>
+      <div class="chip shield">🛡️ <b id="shieldLbl">—</b></div>
+      <div class="chip speed"><b id="speedLbl">0</b> كم/س</div>
+    </div>
+    <div class="progress"><div class="fill" id="progFill"></div></div>
+    <div class="controls" id="controls">
+      <button class="ctrl" id="leftBtn" aria-label="يسار">◀</button>
+      <button class="ctrl nitro hidden" id="nitroBtn" aria-label="نيترو">⚡</button>
+      <button class="ctrl" id="rightBtn" aria-label="يمين">▶</button>
+    </div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- ===== شاشة البداية ===== -->
+  <section class="overlay show" id="startScreen">
+    <div class="panel wide">
+      <div class="logo">
+        <span class="logo-ar">سباق الطرق</span>
+        <span class="logo-num">3D</span>
+      </div>
+      <p class="tag">خمس مراحل · تطوير عربية · نهار وليل</p>
+
+      <div class="field">
+        <label>مستوى الصعوبة</label>
+        <div class="seg" id="diffSeg">
+          <button data-diff="easy">سهل</button>
+          <button data-diff="normal" class="on">متوسط</button>
+          <button data-diff="hard">صعب</button>
+        </div>
+        <p class="hint" id="diffHint">سرعة متوازنة وعقبات معقولة.</p>
+      </div>
+
+      <div class="stats" id="startStats"></div>
+
+      <div class="actions">
+        <button class="btn primary" id="startBtn">ابدأ اللعب</button>
+        <button class="btn ghost" id="garageBtn">⚙ الجاراج</button>
+      </div>
+      <p class="hint small">اسحب يمين/شمال أو استخدم الأسهم · مسافة = إيقاف مؤقت</p>
+    </div>
+  </section>
+
+  <!-- ===== الجاراج ===== -->
+  <section class="overlay" id="garageScreen">
+    <div class="panel tall">
+      <div class="panel-head">
+        <h2>الجاراج</h2>
+        <div class="wallet">🪙 <b id="garageCoins">0</b></div>
+      </div>
+      <div class="tabs" id="garageTabs">
+        <button data-tab="perf" class="on">الأداء</button>
+        <button data-tab="look">الشكل</button>
+      </div>
+      <div class="garage-body" id="garageBody"></div>
+      <div class="actions">
+        <button class="btn primary" id="garageClose">رجوع</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== إيقاف مؤقت ===== -->
+  <section class="overlay" id="pauseScreen">
+    <div class="panel">
+      <h2>إيقاف مؤقت</h2>
+      <p class="tag">نقاط المرحلة: <b id="pauseScore">0</b></p>
+      <div class="actions col">
+        <button class="btn primary" id="resumeBtn">كمّل</button>
+        <button class="btn ghost" id="restartBtn">أعد المرحلة</button>
+        <button class="btn ghost" id="quitBtn">للشاشة الرئيسية</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== خسارة ===== -->
+  <section class="overlay" id="overScreen">
+    <div class="panel">
+      <h2 class="bad">خسرت</h2>
+      <div class="big" id="finalScore">0</div>
+      <p class="tag" id="overSub"></p>
+      <div class="newbest hidden" id="newBest">أعلى نتيجة جديدة</div>
+      <div class="actions col">
+        <button class="btn primary" id="againBtn">جرّب تاني</button>
+        <button class="btn ghost" id="overHomeBtn">للشاشة الرئيسية</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== خلصت المرحلة ===== -->
+  <section class="overlay" id="stageScreen">
+    <div class="panel">
+      <p class="kicker" id="stageKicker">STAGE CLEAR</p>
+      <h2>خلصت المرحلة <span id="stageDoneNum">1</span></h2>
+      <p class="tag" id="stageName">الفجر</p>
+      <div class="statgrid">
+        <div><span>نقاط المرحلة</span><b id="stgScore">0</b></div>
+        <div><span>عملات</span><b id="stgCoins">0</b></div>
+        <div><span>المكافأة</span><b id="stageBonus">+10</b></div>
+      </div>
+      <div class="actions col">
+        <button class="btn primary" id="toShopBtn">⚙ الجاراج وكمّل</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== فوز ===== -->
+  <section class="overlay" id="winScreen">
+    <div class="panel">
+      <p class="kicker gold">ALL STAGES CLEAR</p>
+      <h2 class="gold">خلّصت اللعبة!</h2>
+      <div class="statgrid three">
+        <div><span>الإجمالي</span><b id="winScore">0</b></div>
+        <div><span>العملات</span><b id="winCoins">0</b></div>
+        <div><span>أعلى نتيجة</span><b id="winBest">0</b></div>
+      </div>
+      <div class="actions col">
+        <button class="btn primary" id="playAgainBtn">العب من الأول</button>
+        <button class="btn ghost" id="winGarageBtn">⚙ الجاراج</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== خطأ تحميل ===== -->
+  <section class="overlay" id="bootErr">
+    <div class="panel">
+      <h2>المتصفح مش قادر يشغّل الرسم 3D</h2>
+      <p class="tag">جرّب تحديث المتصفح أو تشغيل اللعبة على جهاز تاني.</p>
+    </div>
+  </section>
+</div>
+
+
+
+
+
+
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/car.js"></script>
+<script src="js/track.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
